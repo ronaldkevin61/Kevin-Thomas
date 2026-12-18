@@ -12,51 +12,61 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simple mock authentication
     if (username && password) {
-        onLogin(username);
+      onLogin(username);
     } else {
-        setError('Please fill in all fields');
+      setError('Please fill in all fields');
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-lg border border-slate-100 w-full max-w-md">
-            <div className="flex flex-col items-center mb-8">
-                <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200 mb-4">
-                    <Church className="w-7 h-7" />
-                </div>
-                <h1 className="text-2xl font-bold text-slate-900">Church Financial Book</h1>
-                <p className="text-slate-500 text-sm">Please sign in to continue</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Username</label>
-                    <input 
-                        type="text" 
-                        value={username}
-                        onChange={e => setUsername(e.target.value)}
-                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                    <input 
-                        type="password" 
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                </div>
-                {error && <p className="text-red-500 text-sm">{error}</p>}
-                
-                <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors">
-                    Sign In
-                </button>
-            </form>
+    <div className="min-h-screen bg-velaza-50 dark:bg-black flex items-center justify-center p-4 transition-colors">
+      <div className="bg-white dark:bg-neutral-900 p-8 rounded-2xl shadow-card border border-velaza-100 dark:border-neutral-800 w-full max-w-md">
+        <div className="flex flex-col items-center mb-8">
+          <div className="w-12 h-12 rounded-xl bg-velaza-800 dark:bg-emerald-600 text-white flex items-center justify-center shadow-sm mb-4">
+            <Church className="w-7 h-7" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-velaza-900 dark:text-white">
+            Church Fin Book
+          </h1>
+          <p className="text-velaza-500 dark:text-neutral-400 text-sm mt-0.5">
+            Please sign in to continue
+          </p>
         </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-velaza-700 dark:text-neutral-300 mb-1.5">
+              Username
+            </label>
+            <input
+              type="text"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              className="w-full h-11 px-3.5 bg-velaza-50/50 dark:bg-neutral-800 border border-velaza-200 dark:border-neutral-700 rounded-xl text-sm text-velaza-900 dark:text-white outline-none focus:border-velaza-800 dark:focus:border-emerald-500 transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-velaza-700 dark:text-neutral-300 mb-1.5">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="w-full h-11 px-3.5 bg-velaza-50/50 dark:bg-neutral-800 border border-velaza-200 dark:border-neutral-700 rounded-xl text-sm text-velaza-900 dark:text-white outline-none focus:border-velaza-800 dark:focus:border-emerald-500 transition-colors"
+            />
+          </div>
+          {error && <p className="text-red-500 text-xs font-semibold">{error}</p>}
+
+          <button
+            type="submit"
+            className="w-full h-11 bg-velaza-800 hover:bg-velaza-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-semibold rounded-xl cursor-pointer shadow-xs transition-colors"
+          >
+            Sign In
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

@@ -10,11 +10,28 @@ interface TransactionFormProps {
 const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, members }) => {
   const [activeTab, setActiveTab] = useState<TransactionType>(TransactionType.INCOME);
   const [amount, setAmount] = useState('');
+  const [hasProcessingFee, setHasProcessingFee] = useState(false);
+  const [feeMode, setFeeMode] = useState<'FIXED' | 'PERCENT'>('FIXED');
+  const [feeInputValue, setFeeInputValue] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [category, setCategory] = useState<string>('');
   const [description, setDescription] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.CASH);
   const [memberId, setMemberId] = useState<string>('');
+
+  const grossAmountNum = parseFloat(amount || '0') || 0;
+  const rawFeeVal = parseFloat(feeInputValue || '0') || 0;
+  const computedFeeAmount = hasProcessingFee
+    ? Math.min(
+        grossAmountNum,
+        feeMode === 'PERCENT'
+          ? Math.round(((grossAmountNum * rawFeeVal) / 100) * 100) / 100
+          : rawFeeVal
+      )
+    : 0;
+  const netRecordedAmount = hasProcessingFee
+    ? Math.max(0, Math.round((grossAmountNum - computedFeeAmount) * 100) / 100)
+    : grossAmountNum;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,42 +39,56 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, mem
 
     onAddTransaction({
       date,
-      amount: parseFloat(amount),
+      amount: netRecordedAmount,
+      ...(hasProcessingFee && computedFeeAmount > 0
+        ? {
+            grossAmount: grossAmountNum,
+            processingFee: computedFeeAmount,
+            feeDeductible: true,
+            ...(feeMode === 'PERCENT' && rawFeeVal > 0 ? { feePercentage: rawFeeVal } : {}),
+          }
+        : {}),
       type: activeTab,
       category: category as IncomeCategory | ExpenseCategory,
       description,
       paymentMethod,
-      memberId: activeTab === TransactionType.INCOME && memberId ? memberId : undefined,
+      ...(activeTab === TransactionType.INCOME && memberId ? { memberId } : {}),
     });
 
-    // Reset basics
     setAmount('');
+    setHasProcessingFee(false);
+    setFeeInputValue('');
     setDescription('');
     setCategory('');
   };
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden max-w-2xl mx-auto">
-      <div className="flex border-b border-slate-200">
+      <div className="px-6 pt-5 pb-3 border-b border-slate-100">
+        <h2 className="text-xl font-extrabold text-slate-900">Add Transaction</h2>
+      </div>
+      <div className="w-full grid grid-cols-2 border-b border-slate-200">
         <button
-          className={`flex-1 py-4 text-center font-medium transition-colors ${
+          type="button"
+          className={`w-full py-3.5 text-center font-bold transition-colors ${
             activeTab === TransactionType.INCOME 
               ? 'text-green-600 border-b-2 border-green-600 bg-green-50' 
               : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
           }`}
           onClick={() => { setActiveTab(TransactionType.INCOME); setCategory(''); }}
         >
-          Received (Income)
+          Income
         </button>
         <button
-          className={`flex-1 py-4 text-center font-medium transition-colors ${
+          type="button"
+          className={`w-full py-3.5 text-center font-bold transition-colors ${
             activeTab === TransactionType.EXPENSE 
               ? 'text-red-600 border-b-2 border-red-600 bg-red-50' 
               : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
           }`}
           onClick={() => { setActiveTab(TransactionType.EXPENSE); setCategory(''); }}
         >
-          Paid (Expense)
+          Expenses
         </button>
       </div>
 
@@ -73,7 +104,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, mem
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <label className="block text-sm font-medium text-slate-700 mb-1">Amount (₹)</label>
             <input
               type="number"
@@ -85,6 +116,77 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, mem
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
+            <div className="flex items-center justify-between pt-1">
+              <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-700">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hasProcessingFee}
+                  onClick={() => {
+                    const next = !hasProcessingFee;
+                    setHasProcessingFee(next);
+                    if (!next) setFeeInputValue('');
+                  }}
+                  className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                    hasProcessingFee ? 'bg-emerald-600' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+                      hasProcessingFee ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                <span
+                  onClick={() => {
+                    const next = !hasProcessingFee;
+                    setHasProcessingFee(next);
+                    if (!next) setFeeInputValue('');
+                  }}
+                  className="cursor-pointer select-none"
+                >
+                  Deductible Processing Fee
+                </span>
+              </div>
+              {hasProcessingFee && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHasProcessingFee(false);
+                    setFeeInputValue('');
+                  }}
+                  className="text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                >
+                  Remove Fee
+                </button>
+              )}
+            </div>
+            {hasProcessingFee && (
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={feeMode}
+                    onChange={e => setFeeMode(e.target.value as 'FIXED' | 'PERCENT')}
+                    className="px-2 py-1 border border-slate-300 rounded text-xs font-semibold bg-white"
+                  >
+                    <option value="FIXED">Fee (₹)</option>
+                    <option value="PERCENT">Fee (%)</option>
+                  </select>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={feeInputValue}
+                    onChange={e => setFeeInputValue(e.target.value)}
+                    placeholder={feeMode === 'PERCENT' ? 'e.g. 2.9' : 'e.g. 25'}
+                    className="flex-1 px-2.5 py-1 border border-slate-300 rounded text-xs font-mono bg-white"
+                  />
+                </div>
+                <p className="text-[11px] font-mono text-slate-600">
+                  Net Deposit: ₹{netRecordedAmount.toLocaleString('en-IN')} (Fee: ₹{computedFeeAmount.toLocaleString('en-IN')})
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

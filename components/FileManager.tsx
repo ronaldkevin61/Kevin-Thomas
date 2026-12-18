@@ -1,242 +1,644 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Transaction, TransactionType } from '../types';
-import { FileText, Calendar, Filter, Eye, X, List, LayoutGrid, Grid } from 'lucide-react';
+import { FileText, Calendar, Eye, X, Search } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Filter from './Filter';
+import ActionMenu from './ActionMenu';
+import ViewSwitcher, { PageViewMode } from './ViewSwitcher';
+import ColumnSelector, {
+  ColumnOption,
+  DraggableTableHeader,
+  loadPersistedVisibleColumns,
+} from './ColumnSelector';
+import SwipeableBottomSheet from './SwipeableBottomSheet';
+import ListPagination from './ListPagination';
+import {
+  useBulkSelection,
+  BulkCheckbox,
+  BulkToolbarControls,
+  BulkActionBar,
+  MobileHeaderMenu,
+  PageTopActions,
+  exportRowsToCsv,
+} from './BulkActionSystem';
+import { Download } from 'lucide-react';
+
+const PAGE_SIZE = 20;
 
 interface FileManagerProps {
   transactions: Transaction[];
   currencySymbol: string;
 }
 
+const FILE_COLUMNS: ColumnOption[] = [
+  { id: 'preview', label: 'Preview' },
+  { id: 'description', label: 'Description' },
+  { id: 'date', label: 'Date' },
+  { id: 'category', label: 'Category' },
+  { id: 'amount', label: 'Amount' },
+  { id: 'options', label: 'Options' },
+];
+
 const FileManager: React.FC<FileManagerProps> = ({ transactions, currencySymbol }) => {
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
   const [selectedMonth, setSelectedMonth] = useState<string>('ALL');
-  const [selectedType, setSelectedType] = useState<string>('ALL');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  const [selectedType, setSelectedType] = useState<'ALL' | 'INCOME' | 'EXPENSE'>('ALL');
   const [viewingFile, setViewingFile] = useState<string | null>(null);
-  
-  // View Mode State: 'TITLE' (List), 'SMALL' (Small Icons), 'MEDIUM' (Medium Icons)
-  const [viewMode, setViewMode] = useState<'TITLE' | 'SMALL' | 'MEDIUM'>('MEDIUM');
+  const [viewMode, setViewMode] = useState<PageViewMode>('MEDIUM');
+  const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
+    loadPersistedVisibleColumns(FILE_COLUMNS, 'files')
+  );
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const isColVisible = (id: string) => visibleColumns.includes(id);
 
-  // Filter transactions that have attachments
   const files = useMemo(() => {
-    let filtered = transactions.filter(t => t.attachmentUrl);
+    return transactions
+      .filter(t => {
+        if (t.isArchived) return false;
+        if (!t.attachmentUrl) return false;
 
-    if (selectedYear !== 'ALL') {
-      filtered = filtered.filter(t => new Date(t.date).getFullYear().toString() === selectedYear);
-    }
-    if (selectedMonth !== 'ALL') {
-      filtered = filtered.filter(t => new Date(t.date).getMonth().toString() === selectedMonth);
-    }
-    if (selectedType !== 'ALL') {
-      filtered = filtered.filter(t => t.type === selectedType);
-    }
+        if (startDate || endDate) {
+          if (startDate && t.date < startDate) return false;
+          if (endDate && t.date > endDate) return false;
+        } else {
+          const d = new Date(t.date);
+          const yearMatch =
+            selectedYear === 'ALL' || d.getFullYear().toString() === selectedYear;
+          const monthMatch =
+            selectedMonth === 'ALL' || d.getMonth().toString() === selectedMonth;
+          if (!yearMatch || !monthMatch) return false;
+        }
 
-    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [transactions, selectedYear, selectedMonth, selectedType]);
+        const typeMatch =
+          selectedType === 'ALL' ||
+          (selectedType === 'INCOME' && t.type === TransactionType.INCOME) ||
+          (selectedType === 'EXPENSE' && t.type === TransactionType.EXPENSE);
 
-  const years = useMemo(() => {
-      const startYear = 2020;
-      const endYear = 2050;
-      const range = [];
-      for (let i = endYear; i >= startYear; i--) {
-          range.push(i);
-      }
-      return range;
+        if (!typeMatch) return false;
+
+        if (searchTerm.trim()) {
+          const q = searchTerm.toLowerCase();
+          return (
+            (t.description && t.description.toLowerCase().includes(q)) ||
+            t.category.toLowerCase().includes(q) ||
+            (t.payee && t.payee.toLowerCase().includes(q))
+          );
+        }
+
+        return true;
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [transactions, selectedYear, selectedMonth, startDate, endDate, selectedType, searchTerm]);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedYear, selectedMonth, startDate, endDate, selectedType, searchTerm]);
+
+  const totalPages = Math.max(1, Math.ceil(files.length / PAGE_SIZE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedFiles = useMemo(() => {
+    const startIdx = (safeCurrentPage - 1) * PAGE_SIZE;
+    return files.slice(startIdx, startIdx + PAGE_SIZE);
+  }, [files, safeCurrentPage]);
+
+  const bulk = useBulkSelection(files, f => f.id);
+
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    const startYear = 2020;
+    const endYear = currentYear + 5;
+    const opts = [{ value: 'ALL', label: 'All Years' }];
+    for (let i = endYear; i >= startYear; i--) {
+      opts.push({ value: i.toString(), label: i.toString() });
+    }
+    return opts;
   }, []);
 
-  const months = [
-      {val: '0', label: 'January'}, {val: '1', label: 'February'}, {val: '2', label: 'March'}, 
-      {val: '3', label: 'April'}, {val: '4', label: 'May'}, {val: '5', label: 'June'},
-      {val: '6', label: 'July'}, {val: '7', label: 'August'}, {val: '8', label: 'September'},
-      {val: '9', label: 'October'}, {val: '10', label: 'November'}, {val: '11', label: 'December'}
+  const typeOptions = [
+    { value: 'ALL', label: 'All Types' },
+    { value: 'INCOME', label: 'Income Receipts' },
+    { value: 'EXPENSE', label: 'Expense Bills' },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-white">File Manager</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm">Manage receipts, bills, and documents.</p>
+    <div className="space-y-4 sm:space-y-6 animate-fade-in transition-all duration-300 ease-in-out">
+      <div className="hidden lg:flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-2xl font-bold text-velaza-800 dark:text-white tracking-tight truncate">
+            File Manager
+          </h2>
         </div>
-        
-        {/* View Toggle Buttons */}
-        <div className="flex bg-slate-100 dark:bg-neutral-800 p-1 rounded-lg">
-            <button 
-                onClick={() => setViewMode('TITLE')}
-                className={`p-2 rounded-md transition-all ${viewMode === 'TITLE' ? 'bg-white dark:bg-neutral-700 text-slate-800 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-                title="Title View"
-            >
-                <List className="w-4 h-4" />
-            </button>
-            <button 
-                onClick={() => setViewMode('SMALL')}
-                className={`p-2 rounded-md transition-all ${viewMode === 'SMALL' ? 'bg-white dark:bg-neutral-700 text-slate-800 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-                title="Small Icon View"
-            >
-                <Grid className="w-4 h-4" />
-            </button>
-            <button 
-                onClick={() => setViewMode('MEDIUM')}
-                className={`p-2 rounded-md transition-all ${viewMode === 'MEDIUM' ? 'bg-white dark:bg-neutral-700 text-slate-800 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-                title="Medium Icon View"
-            >
-                <LayoutGrid className="w-4 h-4" />
-            </button>
-        </div>
+
+        <PageTopActions>
+          <button
+            type="button"
+            onClick={() => {
+              setIsSearchOpen(prev => {
+                const next = !prev;
+                if (next) {
+                  setTimeout(() => searchInputRef.current?.focus(), 40);
+                } else {
+                  setSearchTerm('');
+                }
+                return next;
+              });
+            }}
+            title="Search files"
+            aria-label="Search files"
+            className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition-all shrink-0 ${
+              isSearchOpen || Boolean(searchTerm)
+                ? 'bg-velaza-800 border-velaza-800 text-white dark:bg-emerald-600 dark:border-emerald-600 shadow-sm'
+                : 'bg-white dark:bg-neutral-900 border-velaza-200 dark:border-neutral-800 text-velaza-700 dark:text-slate-300 hover:bg-velaza-50 dark:hover:bg-neutral-800'
+            }`}
+          >
+            <Search className="w-4 h-4" />
+            {Boolean(searchTerm) && !isSearchOpen && (
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-neutral-900" />
+            )}
+          </button>
+
+          <Filter
+            year={selectedYear}
+            onYearChange={setSelectedYear}
+            yearOptions={yearOptions}
+            month={selectedMonth}
+            onMonthChange={setSelectedMonth}
+            startDate={startDate}
+            onStartDateChange={setStartDate}
+            endDate={endDate}
+            onEndDateChange={setEndDate}
+            extraFilters={[
+              {
+                label: 'Document Type',
+                value: selectedType,
+                defaultValue: 'ALL',
+                options: typeOptions,
+                onChange: val => setSelectedType(val as 'ALL' | 'INCOME' | 'EXPENSE'),
+              },
+            ]}
+          />
+
+          {viewMode === 'TITLE' && (
+            <ColumnSelector
+              columns={FILE_COLUMNS}
+              visibleColumns={visibleColumns}
+              onChange={setVisibleColumns}
+              storageKey="files"
+            />
+          )}
+
+          <ViewSwitcher
+            viewMode={viewMode}
+            onChange={setViewMode}
+            layoutId="filesViewMode"
+          />
+
+          <BulkToolbarControls
+            totalCount={files.length}
+            selectedCount={bulk.selectedCount}
+            isAllSelected={bulk.isAllSelected}
+            isSelectionMode={bulk.isSelectionMode}
+            onSelectAll={bulk.selectAll}
+            onClearSelection={bulk.clearSelection}
+          />
+
+          <MobileHeaderMenu
+            columns={FILE_COLUMNS}
+            visibleColumns={visibleColumns}
+            onChangeColumns={setVisibleColumns}
+            showColumns={viewMode === 'TITLE'}
+            storageKey="files"
+          />
+        </PageTopActions>
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 rounded-xl shadow-sm border border-slate-200 dark:border-neutral-800 p-4">
-        <div className="flex flex-wrap gap-3 items-center">
-            <div className="flex items-center gap-2 mr-2">
-                <Filter className="w-4 h-4 text-slate-400" />
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Filters:</span>
-            </div>
-            
-            <select 
-                value={selectedYear} 
-                onChange={e => setSelectedYear(e.target.value)}
-                className="bg-slate-50 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none"
-            >
-                <option value="ALL">All Years</option>
-                {years.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-
-            <select 
-                value={selectedMonth} 
-                onChange={e => setSelectedMonth(e.target.value)}
-                className="bg-slate-50 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none"
-            >
-                <option value="ALL">All Months</option>
-                {months.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
-            </select>
-
-            <select 
-                value={selectedType} 
-                onChange={e => setSelectedType(e.target.value)}
-                className="bg-slate-50 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none"
-            >
-                <option value="ALL">All Types</option>
-                <option value={TransactionType.INCOME}>Income</option>
-                <option value={TransactionType.EXPENSE}>Expense</option>
-            </select>
-        </div>
-      </div>
-
-      {/* Render based on viewMode */}
-      {viewMode === 'TITLE' ? (
-        // List View
-        <div className="bg-white dark:bg-neutral-900 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
-            <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 dark:bg-neutral-800 text-xs uppercase text-slate-500 dark:text-slate-400">
-                    <tr>
-                        <th className="px-4 py-3 w-12"></th>
-                        <th className="px-4 py-3">Description</th>
-                        <th className="px-4 py-3">Date</th>
-                        <th className="px-4 py-3">Category</th>
-                        <th className="px-4 py-3 text-right">Amount</th>
-                        <th className="px-4 py-3 text-center">Action</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
-                    {files.map(file => (
-                        <tr key={file.id} className="hover:bg-slate-50 dark:hover:bg-neutral-800/50">
-                            <td className="px-4 py-3 text-center">
-                                <div className="w-8 h-8 rounded bg-slate-100 dark:bg-neutral-800 flex items-center justify-center mx-auto overflow-hidden">
-                                     {file.attachmentUrl?.startsWith('data:image') ? (
-                                        <img src={file.attachmentUrl} className="w-full h-full object-cover" />
-                                     ) : (
-                                        <FileText className="w-4 h-4 text-slate-500" />
-                                     )}
-                                </div>
-                            </td>
-                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{file.description || 'No Description'}</td>
-                            <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{new Date(file.date).toLocaleDateString()}</td>
-                            <td className="px-4 py-3">
-                                <span className="px-2 py-1 text-xs rounded-full bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-neutral-700">
-                                    {file.category}
-                                </span>
-                            </td>
-                            <td className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">{currencySymbol}{file.amount}</td>
-                            <td className="px-4 py-3 text-center">
-                                <button onClick={() => setViewingFile(file.attachmentUrl!)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded">
-                                    <Eye className="w-4 h-4" />
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-      ) : (
-        // Grid Views (Small or Medium)
-        <div className={`grid gap-4 ${
-            viewMode === 'SMALL' 
-                ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6' 
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
-        }`}>
-            {files.map(file => (
-            <div key={file.id} className="bg-white dark:bg-neutral-900 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden hover:shadow-md transition-shadow group">
-                <div className={`${viewMode === 'SMALL' ? 'h-24' : 'h-40'} bg-slate-100 dark:bg-neutral-800 relative flex items-center justify-center overflow-hidden`}>
-                    {file.attachmentUrl?.startsWith('data:image') ? (
-                        <img src={file.attachmentUrl} alt="Receipt" className="w-full h-full object-cover" />
-                    ) : (
-                        <FileText className={`${viewMode === 'SMALL' ? 'w-8 h-8' : 'w-12 h-12'} text-slate-400 dark:text-slate-600`} />
-                    )}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <button onClick={() => setViewingFile(file.attachmentUrl!)} className="p-2 bg-white rounded-full text-slate-900 hover:bg-slate-100">
-                            <Eye className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
-                <div className="p-3">
-                    {viewMode === 'SMALL' ? (
-                         // Compact content for Small View
-                         <div>
-                            <p className="font-semibold text-xs text-slate-900 dark:text-white truncate mb-0.5">{file.description || file.category}</p>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400">{new Date(file.date).toLocaleDateString()}</p>
-                         </div>
-                    ) : (
-                         // Full content for Medium View
-                         <>
-                            <div className="flex justify-between items-start mb-1">
-                                <p className="font-semibold text-sm text-slate-900 dark:text-white truncate pr-2">{file.description || file.category}</p>
-                                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{currencySymbol}{file.amount}</p>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-500">
-                                <Calendar className="w-3 h-3" />
-                                {new Date(file.date).toLocaleDateString()}
-                            </div>
-                            <div className="mt-2 inline-block px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-neutral-700">
-                                {file.category}
-                            </div>
-                         </>
-                    )}
-                </div>
-            </div>
-            ))}
+      {/* Expandable Search Bar */}
+      {(isSearchOpen || Boolean(searchTerm)) && (
+        <div className="relative animate-fade-in">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-velaza-400" />
+          <input
+            ref={searchInputRef}
+            placeholder="Search receipts or categories..."
+            className="w-full pl-9 pr-9 py-2 border border-velaza-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-velaza-800 dark:text-white rounded-xl text-xs sm:text-sm outline-none focus:border-velaza-500 transition-colors"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setIsSearchOpen(false);
+            }}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-velaza-400 hover:text-velaza-700 dark:hover:text-white transition-colors"
+            title="Close search"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
-      
-      {files.length === 0 && (
-          <div className="text-center py-12 bg-white dark:bg-neutral-900 rounded-xl border border-slate-200 dark:border-neutral-800">
-              <div className="bg-slate-50 dark:bg-neutral-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <FileText className="w-8 h-8 text-slate-400" />
+
+      {/* Render based on viewMode */}
+      {files.length > 0 && (
+        <div>
+          {viewMode === 'TITLE' ? (
+            <div
+              key="files-title"
+              className="bg-white dark:bg-neutral-900 rounded-2xl border border-velaza-200 dark:border-neutral-800 overflow-visible animate-fade-in"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs sm:text-sm text-left border-collapse">
+                  <thead className="bg-velaza-50 dark:bg-neutral-800 text-[11px] uppercase text-velaza-500 dark:text-slate-400 border-b border-velaza-200 dark:border-neutral-800">
+                    <tr>
+                      <th className="w-9 px-3 py-3.5 text-center">
+                        <BulkCheckbox
+                          checked={bulk.isAllSelected}
+                          indeterminate={bulk.isPartiallySelected}
+                          onChange={() =>
+                            bulk.isAllSelected ? bulk.clearSelection() : bulk.selectAll()
+                          }
+                          isSelectionMode={bulk.isSelectionMode}
+                          title="Select all files"
+                        />
+                      </th>
+                      {visibleColumns.map(colId => {
+                        switch (colId) {
+                          case 'preview':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="w-px px-3.5 py-3.5 font-bold whitespace-nowrap"
+                              >
+                                Preview
+                              </DraggableTableHeader>
+                            );
+                          case 'description':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="px-4 py-3.5 font-bold whitespace-nowrap"
+                              >
+                                Description
+                              </DraggableTableHeader>
+                            );
+                          case 'date':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="w-px px-3.5 py-3.5 font-bold whitespace-nowrap"
+                              >
+                                Date
+                              </DraggableTableHeader>
+                            );
+                          case 'category':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="w-px px-3.5 py-3.5 font-bold whitespace-nowrap"
+                              >
+                                Category
+                              </DraggableTableHeader>
+                            );
+                          case 'amount':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="w-px px-3.5 py-3.5 text-right font-bold whitespace-nowrap"
+                              >
+                                Amount
+                              </DraggableTableHeader>
+                            );
+                          case 'options':
+                            return (
+                              <DraggableTableHeader
+                                key={colId}
+                                colId={colId}
+                                visibleColumns={visibleColumns}
+                                onReorderColumns={setVisibleColumns}
+                                storageKey="files"
+                                className="w-px px-3 py-3.5 text-right font-bold whitespace-nowrap"
+                              >
+                                Options
+                              </DraggableTableHeader>
+                            );
+                          default:
+                            return null;
+                        }
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-velaza-100 dark:divide-neutral-800">
+                    {paginatedFiles.map(file => {
+                      const isSelected = bulk.selectedIds.has(file.id);
+                      const lp = bulk.getLongPressProps(file.id);
+                      return (
+                      <tr
+                        key={file.id}
+                        {...lp}
+                        onClick={() => {
+                          if (bulk.consumeLongPress() || bulk.isSelectionMode) {
+                            if (bulk.isSelectionMode) bulk.toggleOne(file.id);
+                            return;
+                          }
+                          setViewingFile(file.attachmentUrl!);
+                        }}
+                        className={`hover:bg-velaza-50 dark:hover:bg-neutral-800/50 transition-colors cursor-pointer ${
+                          isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/25' : ''
+                        }`}
+                      >
+                        <td
+                          className="w-9 px-3 py-4 align-middle text-center"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <BulkCheckbox
+                            checked={isSelected}
+                            onChange={() => bulk.toggleOne(file.id)}
+                            selectionMode={bulk.isSelectionMode}
+                          />
+                        </td>
+                        {visibleColumns.map(colId => {
+                          switch (colId) {
+                            case 'preview':
+                              return (
+                                <td key={colId} className="w-px px-3.5 py-4 align-middle text-center whitespace-nowrap">
+                                  <div className="w-8 h-8 rounded-lg bg-velaza-100 dark:bg-neutral-800 flex items-center justify-center mx-auto overflow-hidden border border-velaza-200 dark:border-neutral-700">
+                                    {file.attachmentUrl?.startsWith('data:image') ? (
+                                      <img
+                                        src={file.attachmentUrl}
+                                        alt="Receipt"
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <FileText className="w-4 h-4 text-velaza-500" />
+                                    )}
+                                  </div>
+                                </td>
+                              );
+                            case 'description':
+                              return (
+                                <td key={colId} className="px-4 py-4 align-middle font-semibold text-velaza-900 dark:text-white max-w-[280px]">
+                                  <span className="line-clamp-2 whitespace-normal break-words leading-snug">
+                                    {file.description || file.category || 'Attached Receipt'}
+                                  </span>
+                                </td>
+                              );
+                            case 'date':
+                              return (
+                                <td key={colId} className="w-px px-3.5 py-4 align-middle font-mono tabular-nums text-velaza-500 dark:text-slate-400 whitespace-nowrap">
+                                  {new Date(file.date).toLocaleDateString()}
+                                </td>
+                              );
+                            case 'category':
+                              return (
+                                <td key={colId} className="w-px px-3.5 py-4 align-middle whitespace-nowrap">
+                                  <span className="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-velaza-100 dark:bg-neutral-800 text-velaza-700 dark:text-slate-300 border border-velaza-200 dark:border-neutral-700 whitespace-nowrap">
+                                    {file.category}
+                                  </span>
+                                </td>
+                              );
+                            case 'amount':
+                              return (
+                                <td key={colId} className="w-px px-3.5 py-4 align-middle text-right font-mono tabular-nums font-bold text-velaza-800 dark:text-slate-200 whitespace-nowrap">
+                                  {currencySymbol}
+                                  {file.amount.toLocaleString('en-IN')}
+                                </td>
+                              );
+                            case 'options':
+                              return (
+                                <td
+                                  key={colId}
+                                  className="w-px px-3 py-4 align-middle text-right whitespace-nowrap"
+                                  onClick={e => e.stopPropagation()}
+                                >
+                                  <ActionMenu
+                                    items={[
+                                      {
+                                        label: 'Preview Document',
+                                        icon: Eye,
+                                        onClick: () => setViewingFile(file.attachmentUrl!),
+                                      },
+                                    ]}
+                                  />
+                                </td>
+                              );
+                            default:
+                              return null;
+                          }
+                        })}
+                      </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <h3 className="text-slate-900 dark:text-white font-medium">No files found</h3>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Upload receipts when adding transactions.</p>
+            </div>
+          ) : (
+            <div
+              key={`files-${viewMode}`}
+              className={`grid gap-3 sm:gap-4 animate-fade-in ${
+                viewMode === 'SMALL'
+                  ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6'
+                  : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+              }`}
+            >
+              {paginatedFiles.map(file => {
+                const isSelected = bulk.selectedIds.has(file.id);
+                const lp = bulk.getLongPressProps(file.id);
+                return (
+                <div
+                  key={file.id}
+                  {...lp}
+                  onClick={() => {
+                    if (bulk.consumeLongPress() || bulk.isSelectionMode) {
+                      if (bulk.isSelectionMode) bulk.toggleOne(file.id);
+                      return;
+                    }
+                    setViewingFile(file.attachmentUrl!);
+                  }}
+                  className={`bg-white dark:bg-neutral-900 rounded-2xl border overflow-visible hover:shadow-md transition-all group cursor-pointer relative flex flex-col h-full ${
+                    isSelected
+                      ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/30 dark:bg-emerald-950/20'
+                      : 'border-velaza-200 dark:border-neutral-800'
+                  }`}
+                >
+                  <div
+                    className={`${
+                      viewMode === 'SMALL' ? 'h-24' : 'h-32 sm:h-40'
+                    } bg-velaza-100 dark:bg-neutral-800 relative flex items-center justify-center overflow-hidden rounded-t-2xl shrink-0`}
+                  >
+                    <div
+                      className="absolute top-2 left-2 z-10"
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <BulkCheckbox
+                        checked={isSelected}
+                        onChange={() => bulk.toggleOne(file.id)}
+                        selectionMode={bulk.isSelectionMode}
+                      />
+                    </div>
+                    {file.attachmentUrl?.startsWith('data:image') ? (
+                      <img
+                        src={file.attachmentUrl}
+                        alt="Receipt"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <FileText
+                        className={`${
+                          viewMode === 'SMALL' ? 'w-7 h-7' : 'w-10 h-10'
+                        } text-velaza-400 dark:text-slate-600`}
+                      />
+                    )}
+                  </div>
+                  <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
+                    <div className="flex items-start justify-between gap-1">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-xs sm:text-sm text-velaza-900 dark:text-white line-clamp-2 break-words leading-snug">
+                          {file.description || file.category}
+                        </p>
+                        <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono tabular-nums text-velaza-500 dark:text-slate-400 mt-0.5">
+                          <Calendar className="w-3 h-3 shrink-0" />
+                          <span>{new Date(file.date).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      <div onClick={e => e.stopPropagation()} className="shrink-0">
+                        <ActionMenu
+                          items={[
+                            {
+                              label: 'Preview Document',
+                              icon: Eye,
+                              onClick: () => setViewingFile(file.attachmentUrl!),
+                            },
+                          ]}
+                        />
+                      </div>
+                    </div>
+                    {viewMode !== 'SMALL' && (
+                      <div className="mt-2 pt-1.5 border-t border-velaza-100 dark:border-neutral-800 flex items-center justify-between gap-2">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] bg-velaza-100 dark:bg-neutral-800 text-velaza-600 dark:text-slate-400 border border-velaza-200 dark:border-neutral-700 line-clamp-1 break-all">
+                          {file.category}
+                        </span>
+                        <span className="text-xs font-bold font-mono tabular-nums text-velaza-700 dark:text-slate-200 shrink-0">
+                          {currencySymbol}
+                          {file.amount.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                );
+              })}
+            </div>
+          )}
+
+          <ListPagination
+            currentPage={safeCurrentPage}
+            totalItems={files.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
+        </div>
+      )}
+
+      {files.length === 0 && (
+        <div className="text-center py-10 bg-white dark:bg-neutral-900 rounded-2xl border border-velaza-200 dark:border-neutral-800">
+          <div className="bg-velaza-50 dark:bg-neutral-800 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+            <FileText className="w-6 h-6 text-velaza-400" />
           </div>
+          <h3 className="text-velaza-900 dark:text-white font-semibold text-sm">
+            No files found
+          </h3>
+          <p className="text-velaza-500 dark:text-slate-400 text-xs mt-1">
+            Upload receipts when adding transactions.
+          </p>
+        </div>
       )}
 
       {/* Modal for File Preview */}
-      {viewingFile && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4" onClick={() => setViewingFile(null)}>
-              <div className="relative w-full max-w-4xl h-full flex items-center justify-center">
-                   <img src={viewingFile} alt="Receipt" className="max-w-full max-h-[90vh] rounded-lg shadow-2xl" />
-                   <button className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full backdrop-blur-md">
-                       <X className="w-6 h-6" />
-                   </button>
+      <SwipeableBottomSheet
+        isOpen={Boolean(viewingFile)}
+        onClose={() => setViewingFile(null)}
+        maxWidthClass="sm:max-w-3xl"
+      >
+        {viewingFile && (
+          <div className="flex flex-col max-h-[85vh]">
+            <div className="px-4 py-3 border-b border-velaza-100 dark:border-neutral-800 flex items-center justify-between bg-velaza-50/60 dark:bg-neutral-900 shrink-0">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-velaza-600 dark:text-emerald-400" />
+                <span className="text-sm font-bold text-velaza-900 dark:text-white">
+                  Document Preview
+                </span>
               </div>
+              <button
+                onClick={() => setViewingFile(null)}
+                className="hidden sm:inline-flex p-1.5 hover:bg-velaza-200 dark:hover:bg-neutral-800 rounded-full text-velaza-500"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 flex items-center justify-center bg-velaza-900/5 dark:bg-black/40 overflow-auto">
+              <img
+                src={viewingFile}
+                alt="Receipt"
+                className="max-w-full max-h-[72vh] object-contain rounded-xl shadow-md"
+              />
+            </div>
           </div>
-      )}
+        )}
+      </SwipeableBottomSheet>
+
+      {/* Floating Bulk Action Bar */}
+      <BulkActionBar
+        selectedCount={bulk.selectedCount}
+        totalCount={files.length}
+        isAllSelected={bulk.isAllSelected}
+        onSelectAll={bulk.selectAll}
+        onClearSelection={bulk.clearSelection}
+        entityLabel="documents"
+        actions={[
+          {
+            id: 'export-csv',
+            label: 'Export Metadata CSV',
+            icon: Download,
+            variant: 'primary',
+            onClick: () => {
+              const rows = bulk.selectedItems.map(f => ({
+                Date: f.date,
+                Type: f.type,
+                Category: f.category,
+                Description: f.description || '',
+                Payee: f.payee || '',
+                Amount: f.amount,
+              }));
+              exportRowsToCsv('church-receipts-export.csv', rows);
+            },
+          },
+        ]}
+      />
     </div>
   );
 };

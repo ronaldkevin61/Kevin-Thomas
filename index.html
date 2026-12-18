@@ -2,8 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ecclesia Books India</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Church Fin Book</title>
+    <meta
+      name="description"
+      content="A comprehensive church accounting, tithe & offering ledger, budget tracking, and financial stewardship application."
+    />
+    <meta property="og:title" content="Church Fin Book" />
+    <meta
+      property="og:description"
+      content="A comprehensive church accounting, tithe & offering ledger, budget tracking, and financial stewardship application."
+    />
+    <meta name="theme-color" content="#1F3B34" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ChurchFin" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -11,56 +27,717 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', 'sans-serif'],
+              sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+              display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
             },
             colors: {
               dark: {
                 bg: '#000000',
                 card: '#0a0a0a',
                 border: '#171717'
+              },
+              velaza: {
+                50: 'rgb(var(--velaza-50) / <alpha-value>)',
+                100: 'rgb(var(--velaza-100) / <alpha-value>)',
+                200: 'rgb(var(--velaza-200) / <alpha-value>)',
+                300: 'rgb(var(--velaza-300) / <alpha-value>)',
+                400: 'rgb(var(--velaza-400) / <alpha-value>)',
+                500: 'rgb(var(--velaza-500) / <alpha-value>)',
+                600: 'rgb(var(--velaza-600) / <alpha-value>)',
+                700: 'rgb(var(--velaza-700) / <alpha-value>)',
+                800: 'rgb(var(--velaza-800) / <alpha-value>)',
+                900: 'rgb(var(--velaza-900) / <alpha-value>)',
+              },
+              brand: {
+                50: 'rgb(var(--brand-50) / <alpha-value>)',
+                100: 'rgb(var(--brand-100) / <alpha-value>)',
+                200: 'rgb(var(--brand-200) / <alpha-value>)',
+                300: 'rgb(var(--brand-300) / <alpha-value>)',
+                400: 'rgb(var(--brand-400) / <alpha-value>)',
+                500: 'rgb(var(--brand-500) / <alpha-value>)',
+                600: 'rgb(var(--brand-600) / <alpha-value>)',
+                700: 'rgb(var(--brand-700) / <alpha-value>)',
+                800: 'rgb(var(--brand-800) / <alpha-value>)',
+                900: 'rgb(var(--brand-900) / <alpha-value>)',
+                950: 'rgb(var(--brand-950) / <alpha-value>)',
               }
+            },
+            boxShadow: {
+              'card': '0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04)',
+              'glass': '0 10px 30px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
             }
           }
         }
       }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script type="importmap">
-    {
-      "imports": {
-        "react": "https://esm.sh/react@18.2.0",
-        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
-        "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Bricolage+Grotesque:wght@500;600;700;800&family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --velaza-50: 244 241 232;
+        --velaza-100: 232 228 216;
+        --velaza-200: 197 204 202;
+        --velaza-300: 163 182 176;
+        --velaza-400: 143 163 145;
+        --velaza-500: 90 107 101;
+        --velaza-600: 61 84 78;
+        --velaza-700: 47 82 72;
+        --velaza-800: 31 59 52;
+        --velaza-900: 21 41 36;
+        --brand-50: 236 253 245;
+        --brand-100: 209 250 229;
+        --brand-200: 167 243 208;
+        --brand-300: 110 231 183;
+        --brand-400: 52 211 153;
+        --brand-500: 16 185 129;
+        --brand-600: 5 150 105;
+        --brand-700: 4 120 87;
+        --brand-800: 6 95 70;
+        --brand-900: 6 78 59;
+        --brand-950: 2 44 34;
+        --app-bg: #F4F1E8;
+        --app-surface: #FFFFFF;
+        --app-surface-elevated: #FAF8F3;
+        --app-glass: rgba(255, 255, 255, 0.86);
+        --app-glass-border: rgba(31, 59, 52, 0.14);
+        --app-primary: #1F3B34;
+        --app-accent: #8FA391;
+        --app-tint-soft: rgba(143, 163, 145, 0.16);
+        --app-cta: #1F3B34;
+        --app-cta-hover: #152924;
+        --app-cta-fg: #FFFFFF;
       }
-    }
-    </script>
+
+      html.dark {
+        --app-bg: #000000;
+        --app-surface: #0a0a0a;
+        --app-surface-elevated: #171717;
+        --app-glass: rgba(10, 10, 10, 0.86);
+        --app-glass-border: rgba(38, 38, 38, 0.9);
+        --app-primary: #34D399;
+        --app-accent: #8FA391;
+        --app-tint-soft: rgba(52, 211, 153, 0.14);
+        --app-cta: #059669;
+        --app-cta-hover: #10B981;
+        --app-cta-fg: #FFFFFF;
+      }
+
+      html.dark body {
+        background-color: #000000;
+      }
+
+      html {
+        overflow-y: auto;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        background-color: #F4F1E8;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+        overflow-y: auto;
+        touch-action: pan-y;
+      }
+
+      .cfb-hover-card {
+        transition:
+          transform 180ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 160ms ease,
+          box-shadow 180ms ease,
+          background-color 160ms ease;
+      }
+      .cfb-hover-card:hover {
+        transform: translate3d(0, -1.5px, 0);
+        box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.11), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+      }
+      html.dark .cfb-hover-card:hover {
+        box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.45);
+      }
+      .cfb-hover-card:active {
+        transform: scale(0.99);
+      }
+
+      /* Balanced iOS Liquid Glass & Material 3 Expressive Utilities */
+      .glass-surface {
+        background: var(--app-glass);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border: 1px solid var(--app-glass-border);
+        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      html.dark .glass-surface {
+        box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .glass-bar {
+        background: var(--app-glass);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border-color: var(--app-glass-border);
+      }
+      .m3-tonal {
+        background: color-mix(in srgb, rgb(var(--velaza-800)) 8%, var(--app-surface));
+        border: 1px solid color-mix(in srgb, rgb(var(--velaza-800)) 14%, transparent);
+      }
+      html.dark .m3-tonal {
+        background: color-mix(in srgb, rgb(var(--velaza-400)) 12%, #0e0e10);
+        border: 1px solid color-mix(in srgb, rgb(var(--velaza-400)) 20%, transparent);
+      }
+      .smooth-collapse {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      }
+      .smooth-collapse[data-open="true"] {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .smooth-collapse > div {
+        overflow: hidden;
+      }
+
+      html[data-app-lang="ta"] body {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+      }
+      html[data-app-lang="hi"] body {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      }
+      html[data-app-lang="ml"] body {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif;
+      }
+      html[data-app-lang="te"] body {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
+      }
+      html[data-app-lang="kn"] body {
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', sans-serif;
+      }
+      html[data-app-lang]:not([data-app-lang="en"]):not([data-app-lang="es"]) button,
+      html[data-app-lang]:not([data-app-lang="en"]):not([data-app-lang="es"]) a {
+        line-height: 1.35;
+      }
+
+      button,
+      a,
+      input,
+      select,
+      textarea,
+      label,
+      summary,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"],
+      .touch-manipulation {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .touch-pan-y,
+      [data-scroll-y="true"],
+      .recharts-responsive-container,
+      .recharts-wrapper,
+      .recharts-surface {
+        touch-action: pan-x pan-y;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      [data-bulk-selectable="true"] {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+      }
+
+      .touch-pan-x,
+      .overflow-x-auto,
+      [data-scroll-x="true"] {
+        touch-action: pan-x pan-y;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .touch-none,
+      [data-touch-none="true"] {
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .safe-top {
+        padding-top: max(0.5rem, var(--safe-top));
+      }
+
+      .safe-bottom {
+        padding-bottom: max(0.375rem, var(--safe-bottom));
+      }
+
+      .safe-x {
+        padding-left: max(0.875rem, calc(0.5rem + var(--safe-left)));
+        padding-right: max(0.875rem, calc(0.5rem + var(--safe-right)));
+      }
+
+      .safe-dock-offset {
+        bottom: max(0.75rem, calc(0.35rem + var(--safe-bottom)));
+        left: max(0.75rem, calc(0.5rem + var(--safe-left)));
+        right: max(0.75rem, calc(0.5rem + var(--safe-right)));
+      }
+
+      /* Automatically position all mobile & tablet floating + (FAB) buttons and bulk bars cleanly above the split floating bottom dock */
+      @media (max-width: 1279px) {
+        .fixed.bottom-20 {
+          bottom: calc(5.75rem + var(--safe-bottom)) !important;
+        }
+      }
+
+      /* Tactile Material 3 Expressive / iOS spring press feedback on interactive controls */
+      button:not(:disabled),
+      [role="button"]:not([aria-disabled="true"]),
+      [role="tab"] {
+        transition:
+          transform 160ms var(--spring-ease),
+          background-color 160ms var(--spring-ease),
+          border-color 160ms var(--spring-ease),
+          color 160ms var(--spring-ease),
+          box-shadow 160ms var(--spring-ease),
+          opacity 160ms var(--spring-ease);
+      }
+
+      button:not(:disabled):active,
+      [role="tab"]:active {
+        transform: scale(0.97);
+      }
+
+      /* Landscape phone adaptation (camera cutout on left/right + compact vertical height) */
+      @media (orientation: landscape) and (max-height: 520px) {
+        .safe-dock-offset {
+          bottom: max(0.375rem, var(--safe-bottom));
+        }
+        .landscape-compact-dock {
+          height: 3.15rem !important;
+        }
+        .fixed.bottom-20 {
+          bottom: calc(4.25rem + var(--safe-bottom)) !important;
+        }
+        .landscape-compact-header {
+          padding-top: max(0.25rem, var(--safe-top)) !important;
+          padding-bottom: 0.25rem !important;
+        }
+      }
+
+      .font-mono,
+      .tabular-nums {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+
+      /* Bottom-right resize handle for all textareas across the application */
+      textarea {
+        resize: vertical !important;
+        min-height: 76px;
+        overflow-y: auto !important;
+      }
+      textarea::-webkit-resizer {
+        display: block !important;
+        background-image: linear-gradient(
+          135deg,
+          transparent 0%,
+          transparent 45%,
+          var(--app-accent, #8FA391) 45%,
+          var(--app-accent, #8FA391) 55%,
+          transparent 55%,
+          transparent 72%,
+          var(--app-accent, #8FA391) 72%,
+          var(--app-accent, #8FA391) 82%,
+          transparent 82%
+        );
+      }
+      
+      /* Hide scrollbar for Chrome, Safari and Opera */
+      ::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Hide scrollbar for IE, Edge and Firefox */
+      html, body {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+      }
+      
+      /* Ensure inner scrollable containers also hide scrollbars and allow multi-axis touch */
+      .custom-scrollbar,
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+      }
+      .custom-scrollbar::-webkit-scrollbar,
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Visible subtle scrollbar inside dropdown menus */
+      .dropdown-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--app-accent, #8FA391) transparent;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        overscroll-behavior-y: contain;
+      }
+      .dropdown-scroll::-webkit-scrollbar {
+        display: block;
+        width: 5px;
+      }
+      .dropdown-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .dropdown-scroll::-webkit-scrollbar-thumb {
+        background-color: var(--app-accent, #8FA391);
+        border-radius: 9999px;
+      }
+
+      /* Visible sleek horizontal bottom scrollbar for Kanban pipeline board */
+      .velaza-board-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(143, 163, 145, 0.45) transparent;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+      }
+      .velaza-board-scroll::-webkit-scrollbar {
+        display: block;
+        height: 7px;
+      }
+      .velaza-board-scroll::-webkit-scrollbar-track {
+        background: rgba(31, 59, 52, 0.06);
+        border-radius: 9999px;
+      }
+      .velaza-board-scroll::-webkit-scrollbar-thumb {
+        background-color: rgba(143, 163, 145, 0.45);
+        border-radius: 9999px;
+      }
+      .velaza-board-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(143, 163, 145, 0.65);
+      }
+
+      @keyframes smoothFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes smoothScaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.96) translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes smoothSheetUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-in {
+        animation: smoothFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .animate-bounce-in {
+        animation: smoothScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .animate-sheet-up {
+        animation: smoothSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* Website Builder Custom Animated Containers & Scroll Reveals (Compositor-Only) */
+      @keyframes wbHaloBreathe {
+        0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.72; }
+        50% { transform: scale(1.06) translate3d(0, -6px, 0); opacity: 0.96; }
+      }
+      @keyframes wbWaveDrift {
+        0%, 100% { transform: translate3d(0, 0, 0) scaleX(1.02); }
+        50% { transform: translate3d(-2%, 4px, 0) scaleX(1.05); }
+      }
+      @keyframes wbOrbitSlow {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes wbFloatGentle {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(0, -10px, 0); }
+      }
+      @keyframes wbRibbonPulse {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.65; }
+        50% { transform: translate3d(1.5%, -4px, 0) scale(1.03); opacity: 0.95; }
+      }
+      @keyframes wbRevealFadeUp {
+        from { opacity: 0; transform: translate3d(0, 26px, 0); }
+        to { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+      @keyframes wbRevealFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes wbRevealSlideLeft {
+        from { opacity: 0; transform: translate3d(32px, 0, 0); }
+        to { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+      @keyframes wbRevealZoomSoft {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes wbRevealBlurIn {
+        from { opacity: 0; filter: blur(8px); transform: translate3d(0, 12px, 0); }
+        to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+      }
+
+      @keyframes wbHaloBreathe {
+        0%, 100% { transform: scale(0.92); opacity: 0.45; }
+        50% { transform: scale(1.14); opacity: 0.98; }
+      }
+      @keyframes wbAuroraDrift {
+        0%, 100% { transform: translate3d(-4%, 0, 0) scale(0.98); opacity: 0.68; }
+        50% { transform: translate3d(5%, -5%, 0) scale(1.09); opacity: 1; }
+      }
+      @keyframes wbPrismFloat {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
+        50% { transform: translate3d(0, -14px, 0) rotate(5deg) scale(1.05); }
+      }
+      @keyframes wbGridPulse {
+        0%, 100% { opacity: 0.38; transform: scale(0.99); }
+        50% { opacity: 0.92; transform: scale(1.03); }
+      }
+      @keyframes wbLiquidBlob {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+        33% { transform: translate3d(4%, -4%, 0) scale(1.08, 0.94) rotate(4deg); }
+        66% { transform: translate3d(-4%, 3%, 0) scale(0.95, 1.07) rotate(-4deg); }
+      }
+      @keyframes wb3dTilt {
+        0%, 100% { transform: perspective(900px) rotateX(6deg) rotateY(-8deg) translate3d(0, 0, 0); }
+        50% { transform: perspective(900px) rotateX(-6deg) rotateY(8deg) translate3d(0, -10px, 12px); }
+      }
+      @keyframes wbDepthOrb {
+        0%, 100% { transform: translate3d(-6%, 4%, 0) scale(0.92); opacity: 0.55; }
+        50% { transform: translate3d(6%, -6%, 0) scale(1.12); opacity: 0.95; }
+      }
+      @keyframes wbMarqueeScroll {
+        0% { transform: translate3d(0, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
+      }
+      @keyframes wbPlayRing {
+        0% { transform: scale(1); opacity: 0.7; }
+        100% { transform: scale(1.55); opacity: 0; }
+      }
+
+      .wb-anim-halo { transform-box: fill-box; transform-origin: center; animation: wbHaloBreathe var(--wb-motion-dur, 4.5s) ease-in-out infinite; will-change: transform, opacity; }
+      .wb-anim-wave { transform-box: fill-box; transform-origin: center; animation: wbWaveDrift var(--wb-motion-dur, 7s) ease-in-out infinite; will-change: transform; }
+      .wb-anim-orbit { transform-box: fill-box; transform-origin: center; animation: wbOrbitSlow var(--wb-motion-dur, 18s) linear infinite; will-change: transform; }
+      .wb-anim-float { transform-box: fill-box; transform-origin: center; animation: wbFloatGentle var(--wb-motion-dur, 5.5s) ease-in-out infinite; will-change: transform; }
+      .wb-anim-ribbon { transform-box: fill-box; transform-origin: center; animation: wbRibbonPulse var(--wb-motion-dur, 6.5s) ease-in-out infinite; will-change: transform, opacity; }
+      .wb-anim-aurora { transform-box: fill-box; transform-origin: center; animation: wbAuroraDrift var(--wb-motion-dur, 8s) ease-in-out infinite; will-change: transform, opacity; }
+      .wb-anim-prism { transform-box: fill-box; transform-origin: center; animation: wbPrismFloat var(--wb-motion-dur, 6s) ease-in-out infinite; will-change: transform; }
+      .wb-anim-grid { transform-box: fill-box; transform-origin: center; animation: wbGridPulse var(--wb-motion-dur, 5s) ease-in-out infinite; will-change: transform, opacity; }
+      .wb-anim-liquid { transform-box: fill-box; transform-origin: center; animation: wbLiquidBlob var(--wb-motion-dur, 8s) ease-in-out infinite; will-change: transform; }
+      .wb-anim-3d { transform-box: fill-box; transform-origin: center; animation: wb3dTilt var(--wb-motion-dur, 7s) ease-in-out infinite; will-change: transform; }
+      .wb-anim-depth { transform-box: fill-box; transform-origin: center; animation: wbDepthOrb var(--wb-motion-dur, 6.5s) ease-in-out infinite; will-change: transform, opacity; }
+      .wb-marquee-track { display: flex; width: max-content; animation: wbMarqueeScroll 26s linear infinite; }
+      .wb-marquee-track:hover { animation-play-state: paused; }
+      .wb-play-ring { animation: wbPlayRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+
+      .wb-reveal-fade-up { animation: wbRevealFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .wb-reveal-fade-in { animation: wbRevealFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .wb-reveal-slide-left { animation: wbRevealSlideLeft 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .wb-reveal-zoom-soft { animation: wbRevealZoomSoft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .wb-reveal-blur-in { animation: wbRevealBlurIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+      /* Expressive Per-Icon Navigation Micro-Animations (Hover + Slide-Drag, Compositor-Only) */
+      @keyframes navIconRing {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        16% { transform: rotate(18deg) scale(1.12); }
+        34% { transform: rotate(-16deg) scale(1.12); }
+        52% { transform: rotate(12deg) scale(1.1); }
+        70% { transform: rotate(-8deg) scale(1.06); }
+        86% { transform: rotate(4deg) scale(1.03); }
+      }
+      @keyframes navIconSpin {
+        0% { transform: rotate(0deg) scale(1); }
+        65% { transform: rotate(195deg) scale(1.12); }
+        100% { transform: rotate(180deg) scale(1.08); }
+      }
+      @keyframes navIconBeat {
+        0%, 100% { transform: scale(1); }
+        22% { transform: scale(1.26); }
+        42% { transform: scale(1.02); }
+        64% { transform: scale(1.2); }
+        84% { transform: scale(1.06); }
+      }
+      @keyframes navIconHop {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        30% { transform: translate3d(0, -4px, 0) scale(1.14); }
+        55% { transform: translate3d(0, 0.5px, 0) scale(0.98); }
+        76% { transform: translate3d(0, -2px, 0) scale(1.08); }
+      }
+      @keyframes navIconTilt {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        28% { transform: rotate(-13deg) scale(1.14); }
+        60% { transform: rotate(9deg) scale(1.1); }
+        82% { transform: rotate(-4deg) scale(1.05); }
+      }
+      @keyframes navIconSway {
+        0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0) scale(1); }
+        25% { transform: rotate(-14deg) translate3d(0, -2.5px, 0) scale(1.14); }
+        55% { transform: rotate(13deg) translate3d(0, -2px, 0) scale(1.12); }
+        80% { transform: rotate(-6deg) translate3d(0, -1px, 0) scale(1.06); }
+      }
+      @keyframes navIconPop {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.22); }
+        65% { transform: scale(0.94); }
+        100% { transform: scale(1.1); }
+      }
+      @keyframes navIconOpen {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+        40% { transform: translate3d(0, -3.5px, 0) rotate(-9deg) scale(1.15); }
+        75% { transform: translate3d(0, -1px, 0) rotate(4deg) scale(1.08); }
+      }
+      @keyframes navIconSlide {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        30% { transform: translate3d(3.5px, 0, 0) scale(1.12); }
+        65% { transform: translate3d(-2.5px, 0, 0) scale(1.08); }
+      }
+      @keyframes navIconFlip {
+        0%, 100% { transform: perspective(220px) rotateY(0deg) scale(1); }
+        45% { transform: perspective(220px) rotateY(28deg) scale(1.14); }
+        75% { transform: perspective(220px) rotateY(-14deg) scale(1.08); }
+      }
+      @keyframes navIconScan {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        38% { transform: scale(1.2) rotate(7deg); }
+        72% { transform: scale(1.06) rotate(-4deg); }
+      }
+      @keyframes navIconVibrate {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        20% { transform: rotate(-10deg) scale(1.12); }
+        40% { transform: rotate(10deg) scale(1.12); }
+        60% { transform: rotate(-6deg) scale(1.09); }
+        80% { transform: rotate(6deg) scale(1.07); }
+      }
+
+      /* Subtle gentle icon lift and soft scale on hover and tap */
+      .nav-icon-motion {
+        transition:
+          transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 160ms ease-out,
+          color 160ms ease-out;
+        will-change: transform;
+      }
+      .group:hover .nav-icon-motion,
+      .group:focus-visible .nav-icon-motion,
+      button:hover > .nav-icon-motion {
+        transform: translateY(-1.5px) scale(1.07);
+      }
+      .group:active .nav-icon-motion,
+      button:active > .nav-icon-motion {
+        transform: translateY(0px) scale(0.94);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wb-anim-halo,
+        .wb-anim-wave,
+        .wb-anim-orbit,
+        .wb-anim-float,
+        .wb-anim-ribbon,
+        .wb-anim-aurora,
+        .wb-anim-prism,
+        .wb-anim-grid,
+        .wb-anim-liquid,
+        .wb-anim-3d,
+        .wb-anim-depth,
+        .wb-marquee-track,
+        .wb-play-ring,
+        .wb-reveal-fade-up,
+        .wb-reveal-fade-in,
+        .wb-reveal-slide-left,
+        .wb-reveal-zoom-soft,
+        .wb-reveal-blur-in,
+        .nav-icon-motion {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+        button,
+        [role="button"],
+        [role="tab"] {
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 12mm;
+        }
+        html, body, #root, main {
+          background: #ffffff !important;
+          color: #000000 !important;
+          height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+          position: static !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .no-print,
+        nav,
+        aside,
+        header {
+          display: none !important;
+        }
+        #printable-report {
+          box-shadow: none !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          max-width: 100% !important;
+          width: 100% !important;
+          background: #ffffff !important;
+          color: #000000 !important;
+          overflow: visible !important;
+        }
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-white dark:bg-black text-slate-900 dark:text-slate-100 transition-colors duration-200">
+  <body class="bg-velaza-50 dark:bg-black text-velaza-800 dark:text-slate-100 transition-colors duration-200">
     <div id="root"></div>
-
-    <script type="module">
-      // 1. Import Firebase from the web (CDN)
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-      import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
-
-      // 2. Your Configuration
-      // I used the keys ending in 'abfd4' since those were the last ones you confirmed.
-      const firebaseConfig = {
-        apiKey: "AIzaSyA8rkf9gDCUVLUwwGbvcXMgU3ryUkokEu8",
-        authDomain: "church-finance-book-abfd4.firebaseapp.com",
-        projectId: "church-finance-book-abfd4",
-        storageBucket: "church-finance-book-abfd4.firebasestorage.app",
-        messagingSenderId: "454453771168",
-        appId: "1:454453771168:web:e427740bad10596d8902c5",
-        measurementId: "G-7ZRZ46HEB8"
-      };
-
-      // 3. Start Firebase
-      const app = initializeApp(firebaseConfig);
-      const analytics = getAnalytics(app);
-      console.log("Firebase is connected!");
-    </script>
-
-    <script type="module" src="./src/main.tsx"></script>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>

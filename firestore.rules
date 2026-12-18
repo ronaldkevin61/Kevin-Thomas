@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User profile & settings document
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // User transactions subcollection
+      match /transactions/{transactionId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User members subcollection
+      match /members/{memberId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User payees subcollection
+      match /payees/{payeeId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User budgets subcollection
+      match /budgets/{budgetId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User funds subcollection
+      match /funds/{fundId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User fundTransfers subcollection
+      match /fundTransfers/{transferId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User bankAccounts subcollection
+      match /bankAccounts/{accountId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User accountTransfers subcollection
+      match /accountTransfers/{transferId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User reconciliations subcollection
+      match /reconciliations/{reconciliationId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User batches subcollection
+      match /batches/{batchId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+  }
+}
