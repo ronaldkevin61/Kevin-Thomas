@@ -30,7 +30,7 @@ class DefaultFirebaseOptions {
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: String.fromEnvironment(
       'FIREBASE_API_KEY',
-      defaultValue: 'AIzaSyDMwnJ5opIrtRbOjiob5K5nKr8h4quevEc',
+      defaultValue: '',
     ),
     appId: '1:80333546761:web:9be050ecb6ede673599fd8',
     messagingSenderId: '80333546761',
@@ -42,7 +42,7 @@ class DefaultFirebaseOptions {
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: String.fromEnvironment(
       'FIREBASE_API_KEY',
-      defaultValue: 'AIzaSyDMwnJ5opIrtRbOjiob5K5nKr8h4quevEc',
+      defaultValue: '',
     ),
     appId: '1:80333546761:android:9be050ecb6ede673599fd8',
     messagingSenderId: '80333546761',
@@ -53,7 +53,7 @@ class DefaultFirebaseOptions {
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: String.fromEnvironment(
       'FIREBASE_API_KEY',
-      defaultValue: 'AIzaSyDMwnJ5opIrtRbOjiob5K5nKr8h4quevEc',
+      defaultValue: '',
     ),
     appId: '1:80333546761:ios:9be050ecb6ede673599fd8',
     messagingSenderId: '80333546761',
@@ -65,7 +65,7 @@ class DefaultFirebaseOptions {
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: String.fromEnvironment(
       'FIREBASE_API_KEY',
-      defaultValue: 'AIzaSyDMwnJ5opIrtRbOjiob5K5nKr8h4quevEc',
+      defaultValue: '',
     ),
     appId: '1:80333546761:ios:9be050ecb6ede673599fd8',
     messagingSenderId: '80333546761',
